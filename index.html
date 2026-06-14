@@ -1208,7 +1208,15 @@ function updatePainel(){
     else sub.textContent='Todos os periodos';
   }
 }
-function renderAll(){ updatePainel(); renderBanco(); renderContas(); }
+function renderAll(){ 
+  updatePainel(); 
+  renderBanco(); 
+  renderContas();
+  // Se estiver na aba imposto e regime Simples, sincroniza
+  if(regime === 'Simples') {
+    syncSimplesFromLanc();
+  }
+}
 
 // ---- IMPOSTO ----
 function selectRegime(r){
@@ -1247,28 +1255,28 @@ function syncSimplesFromLanc() {
   if(regime !== 'Simples') return;
   var now = new Date();
   var ano = filterYear || String(now.getFullYear());
-  var mes = filterMonth || String(now.getMonth()+1).padStart(2,'0');
-  // soma entradas do mes/ano filtrado
-  var total = lancamentos.filter(function(l){
-    return l.data.slice(0,4) === ano && l.data.slice(5,7) === mes && l.tipo === 'E';
+  var mesAtualStr = filterMonth || String(now.getMonth()+1).padStart(2,'0');
+
+  // Soma entradas do mes atual dos lancamentos
+  var totalMesAtual = lancamentos.filter(function(l){
+    return l.data.slice(0,4) === ano && l.data.slice(5,7) === mesAtualStr && l.tipo === 'E';
   }).reduce(function(a,l){ return a + l.valor; }, 0);
 
+  // Atualiza campo do mes atual
   var inp = document.getElementById('fat-input');
-  if(inp && total > 0) {
-    inp.value = total;
-    fatMensal = total;
+  if(inp) {
+    inp.value = totalMesAtual > 0 ? totalMesAtual : '';
+    fatMensal = totalMesAtual;
     calcSimples();
   }
 
-  // atualiza meses com entradas do ano
+  // Atualiza TODOS os meses com base nos lancamentos do ano
   for(var m=0; m<12; m++) {
     var mm = String(m+1).padStart(2,'0');
     var totMes = lancamentos.filter(function(l){
       return l.data.slice(0,4) === ano && l.data.slice(5,7) === mm && l.tipo === 'E';
     }).reduce(function(a,l){ return a + l.valor; }, 0);
-    if(totMes > 0 && simplesMeses[m] === 0) {
-      simplesMeses[m] = totMes;
-    }
+    simplesMeses[m] = totMes; // sempre sincroniza, nao so quando zero
   }
   localStorage.setItem('simplesMeses', JSON.stringify(simplesMeses));
   updateSimplesAnual();
@@ -1289,12 +1297,22 @@ function renderSimplesMeses() {
     var f = getFaixa(val * 12);
     var das = val > 0 ? Math.max(0, val * f.aliqDec - f.ded / 12) : 0;
     return '<div class="simples-mes-card' + ativo + temValor + '">' +
-      '<div class="simples-mes-label">' + mesesNomes[i] + '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">' +
+        '<div class="simples-mes-label" style="margin-bottom:0">' + mesesNomes[i] + '</div>' +
+        (val > 0 ? '<button onclick="limparMes(' + i + ')" title="Limpar" style="background:var(--red-bg);border:none;border-radius:4px;cursor:pointer;padding:1px 5px;color:var(--red);font-size:10px;line-height:1.4">✕</button>' : '') +
+      '</div>' +
       '<input type="number" class="simples-mes-input" value="' + (val || '') + '" placeholder="0" ' +
       'oninput="updateMes(' + i + ',this.value)" data-mes="' + i + '">' +
       '<div class="simples-mes-das">' + (das > 0 ? 'DAS: R$' + das.toFixed(0) : '') + '</div>' +
       '</div>';
   }).join('');
+}
+
+function limparMes(i) {
+  simplesMeses[i] = 0;
+  localStorage.setItem('simplesMeses', JSON.stringify(simplesMeses));
+  updateSimplesAnual();
+  showToast(mesesNomes[i] + ' limpo!');
 }
 
 function updateMes(i, val) {
