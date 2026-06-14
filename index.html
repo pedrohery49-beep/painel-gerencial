@@ -231,6 +231,37 @@ tfoot td{padding:11px 12px;font-size:13px;font-weight:600;background:var(--surfa
 .form-group select option{background:var(--surface2)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+/* SIMPLES MONITOR */
+.simples-meses-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:20px}
+.simples-mes-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 10px;text-align:center}
+.simples-mes-card.ativo{border-color:var(--blue);background:var(--blue-bg)}
+.simples-mes-card.tem-valor{border-color:var(--green);background:var(--green-bg)}
+.simples-mes-label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:6px}
+.simples-mes-input{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border2);text-align:center;font-size:13px;font-family:var(--mono);color:var(--text);outline:none;padding:2px 0}
+.simples-mes-input:focus{border-bottom-color:var(--blue)}
+.simples-mes-das{font-size:11px;color:var(--amber);font-family:var(--mono);margin-top:4px}
+.simples-anual-resumo{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.simples-anual-item label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px}
+.simples-anual-item span{font-size:18px;font-weight:600;font-family:var(--mono)}
+.simples-alert{border-radius:var(--radius-lg);padding:14px 18px;font-size:13px;font-weight:500;line-height:1.5;margin-bottom:16px;display:none}
+.simples-alert.show{display:block}
+.simples-alert-ok{background:var(--green-bg);border:1px solid var(--green);color:var(--green)}
+.simples-alert-warn{background:var(--amber-bg);border:1px solid var(--amber);color:var(--amber)}
+.simples-alert-danger{background:var(--red-bg);border:1px solid var(--red);color:var(--red)}
+.simples-grafico-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px}
+.simples-grafico-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px}
+.simples-grafico-bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.simples-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.simples-bar{width:100%;border-radius:4px 4px 0 0;transition:height .3s ease;min-height:4px;background:var(--blue)}
+.simples-bar.faixa1{background:var(--green)}
+.simples-bar.faixa2{background:#4ade80}
+.simples-bar.faixa3{background:var(--amber)}
+.simples-bar.faixa4{background:#f97316}
+.simples-bar.faixa5{background:var(--red)}
+.simples-bar.faixa6{background:var(--purple)}
+.simples-bar-label{font-size:9px;color:var(--muted);text-align:center}
+.simples-bar-val{font-size:9px;color:var(--muted);font-family:var(--mono);text-align:center}
+@media(max-width:768px){.simples-meses-grid{grid-template-columns:repeat(3,1fr)}.simples-anual-resumo{grid-template-columns:1fr 1fr}}
 /* PLANOS */
 .planos-hero{text-align:center;margin-bottom:36px}
 .planos-hero h2{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px}
@@ -733,7 +764,30 @@ tfoot td{padding:11px 12px;font-size:13px;font-weight:600;background:var(--surfa
           <div class="table-wrap"><table><thead><tr><th>Componente</th><th>Valor</th><th>Descricao</th></tr></thead><tbody id="mei-detalhe"></tbody></table></div>
         </div>
         <div class="regime-section" id="sec-simples">
-          <div class="fat-input-row"><label>Faturamento do mes (R$)</label><input type="number" id="fat-input" value="55200" oninput="calcSimples()"></div>
+
+          <!-- FATURAMENTO MENSAL -->
+          <div class="section-header" style="margin-bottom:12px"><div class="section-title">Faturamento por mes</div></div>
+          <div class="simples-meses-grid" id="simples-meses-grid"></div>
+
+          <!-- RESUMO ANUAL -->
+          <div class="simples-anual-resumo">
+            <div class="simples-anual-item"><label>Faturamento anual</label><span class="text-blue" id="simples-fat-anual">R$ 0,00</span></div>
+            <div class="simples-anual-item"><label>Total DAS no ano</label><span class="text-amber" id="simples-das-anual">R$ 0,00</span></div>
+            <div class="simples-anual-item"><label>Media mensal</label><span class="text-muted" id="simples-media-mensal">R$ 0,00</span></div>
+            <div class="simples-anual-item"><label>Faixa atual</label><span class="text-blue" id="simples-faixa-atual">—</span></div>
+          </div>
+
+          <!-- ALERTA DE FAIXA -->
+          <div class="simples-alert" id="simples-alert"></div>
+
+          <!-- GRAFICO -->
+          <div class="simples-grafico-wrap">
+            <div class="simples-grafico-title">Evolucao do faturamento mensal</div>
+            <div class="simples-grafico-bars" id="simples-grafico-bars"></div>
+          </div>
+
+          <!-- MES ATUAL -->
+          <div class="fat-input-row"><label>Faturamento do mes atual (R$)</label><input type="number" id="fat-input" value="" placeholder="Digite o faturamento" oninput="calcSimples()"></div>
           <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px">
             <div class="card c-blue"><div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div class="card-label">Faixa / Aliquota</div><div class="card-value" id="imp-aliq">—</div></div>
             <div class="card c-amber"><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M9 14l-4-4 4-4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg></div><div class="card-label">DAS a pagar</div><div class="card-value" id="imp-valor">—</div></div>
@@ -1092,7 +1146,9 @@ function buildFilterOptions(){
   selY.innerHTML='<option value="">Todos os anos</option>'+years.map(function(y){return '<option value="'+y+'"'+(y===prevY?' selected':'')+'>'+y+'</option>';}).join('');
   selM.innerHTML='<option value="">Todos os meses</option>'+[{v:'01',l:'Janeiro'},{v:'02',l:'Fevereiro'},{v:'03',l:'Marco'},{v:'04',l:'Abril'},{v:'05',l:'Maio'},{v:'06',l:'Junho'},{v:'07',l:'Julho'},{v:'08',l:'Agosto'},{v:'09',l:'Setembro'},{v:'10',l:'Outubro'},{v:'11',l:'Novembro'},{v:'12',l:'Dezembro'}].map(function(m){return '<option value="'+m.v+'"'+(m.v===prevM?' selected':'')+'>'+m.l+'</option>';}).join('');
 }
-function applyFilter(){ filterYear=document.getElementById('filter-year').value; filterMonth=document.getElementById('filter-month').value; renderLancamentos(); updatePainel(); syncMeiMonitor(); }
+function applyFilter(){ filterYear=document.getElementById('filter-year').value; filterMonth=document.getElementById('filter-month').value; renderLancamentos(); updatePainel(); syncMeiMonitor();
+  renderSimplesMeses();
+  updateSimplesAnual(); }
 function clearFilter(){ filterYear=''; filterMonth=''; var sy=document.getElementById('filter-year'),sm=document.getElementById('filter-month'); if(sy)sy.value=''; if(sm)sm.value=''; renderLancamentos(); updatePainel(); syncMeiMonitor(); }
 function getFilteredLanc(){ return lancamentos.filter(function(l){ var y=l.data.slice(0,4),m=l.data.slice(5,7); if(filterYear&&y!==filterYear)return false; if(filterMonth&&m!==filterMonth)return false; return true; }); }
 function syncMeiMonitor(){
@@ -1186,6 +1242,130 @@ function getFaixa(anual){
   if(anual>720000)return simplesTabela[3];if(anual>360000)return simplesTabela[2];
   if(anual>180000)return simplesTabela[1];return simplesTabela[0];
 }
+// ---- SYNC SIMPLES FROM LANCAMENTOS ----
+function syncSimplesFromLanc() {
+  if(regime !== 'Simples') return;
+  var now = new Date();
+  var ano = filterYear || String(now.getFullYear());
+  var mes = filterMonth || String(now.getMonth()+1).padStart(2,'0');
+  // soma entradas do mes/ano filtrado
+  var total = lancamentos.filter(function(l){
+    return l.data.slice(0,4) === ano && l.data.slice(5,7) === mes && l.tipo === 'E';
+  }).reduce(function(a,l){ return a + l.valor; }, 0);
+
+  var inp = document.getElementById('fat-input');
+  if(inp && total > 0) {
+    inp.value = total;
+    fatMensal = total;
+    calcSimples();
+  }
+
+  // atualiza meses com entradas do ano
+  for(var m=0; m<12; m++) {
+    var mm = String(m+1).padStart(2,'0');
+    var totMes = lancamentos.filter(function(l){
+      return l.data.slice(0,4) === ano && l.data.slice(5,7) === mm && l.tipo === 'E';
+    }).reduce(function(a,l){ return a + l.valor; }, 0);
+    if(totMes > 0 && simplesMeses[m] === 0) {
+      simplesMeses[m] = totMes;
+    }
+  }
+  localStorage.setItem('simplesMeses', JSON.stringify(simplesMeses));
+  updateSimplesAnual();
+}
+
+// ---- SIMPLES MESES ----
+var simplesMeses = JSON.parse(localStorage.getItem('simplesMeses') || 'null') || new Array(12).fill(0);
+var mesesNomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+function renderSimplesMeses() {
+  var grid = document.getElementById('simples-meses-grid');
+  if(!grid) return;
+  var now = new Date();
+  var mesAtual = now.getMonth();
+  grid.innerHTML = simplesMeses.map(function(val, i) {
+    var ativo = i === mesAtual ? ' ativo' : '';
+    var temValor = val > 0 ? ' tem-valor' : '';
+    var f = getFaixa(val * 12);
+    var das = val > 0 ? Math.max(0, val * f.aliqDec - f.ded / 12) : 0;
+    return '<div class="simples-mes-card' + ativo + temValor + '">' +
+      '<div class="simples-mes-label">' + mesesNomes[i] + '</div>' +
+      '<input type="number" class="simples-mes-input" value="' + (val || '') + '" placeholder="0" ' +
+      'oninput="updateMes(' + i + ',this.value)" data-mes="' + i + '">' +
+      '<div class="simples-mes-das">' + (das > 0 ? 'DAS: R$' + das.toFixed(0) : '') + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function updateMes(i, val) {
+  simplesMeses[i] = parseFloat(val) || 0;
+  localStorage.setItem('simplesMeses', JSON.stringify(simplesMeses));
+  updateSimplesAnual();
+}
+
+function updateSimplesAnual() {
+  var totalFat = simplesMeses.reduce(function(a,v){return a+v;}, 0);
+  var totalDas = simplesMeses.reduce(function(a,v){
+    if(v <= 0) return a;
+    var f = getFaixa(v * 12);
+    return a + Math.max(0, v * f.aliqDec - f.ded / 12);
+  }, 0);
+  var mesesComValor = simplesMeses.filter(function(v){return v>0;}).length;
+  var media = mesesComValor > 0 ? totalFat / mesesComValor : 0;
+  var fAtual = getFaixa(totalFat);
+
+  var el = document.getElementById('simples-fat-anual');
+  var el2 = document.getElementById('simples-das-anual');
+  var el3 = document.getElementById('simples-media-mensal');
+  var el4 = document.getElementById('simples-faixa-atual');
+  if(el) el.textContent = R(totalFat);
+  if(el2) el2.textContent = R(totalDas);
+  if(el3) el3.textContent = R(media);
+  if(el4) el4.textContent = 'Faixa ' + fAtual.faixa + ' (' + fAtual.aliq + '%)';
+
+  // Alerta de faixa
+  var alert = document.getElementById('simples-alert');
+  if(alert) {
+    var limFaixa = [180000,360000,720000,1800000,3600000,4800000];
+    var lim = limFaixa[fAtual.faixa - 1];
+    var pct = totalFat / lim * 100;
+    alert.className = 'simples-alert show';
+    if(fAtual.faixa === 6 && totalFat > 4200000) {
+      alert.className += ' simples-alert-danger';
+      alert.innerHTML = '🚨 Atencao! Faturamento proximo do limite maximo do Simples Nacional (R$ 4,8M). Consulte um contador!';
+    } else if(pct >= 90) {
+      alert.className += ' simples-alert-danger';
+      alert.innerHTML = '🚨 Voce esta em ' + pct.toFixed(0) + '% do limite da Faixa ' + fAtual.faixa + '! Na proxima faixa a aliquota sobe para ' + (simplesTabela[fAtual.faixa] ? simplesTabela[fAtual.faixa].aliq + '%' : 'maximo') + '.';
+    } else if(pct >= 75) {
+      alert.className += ' simples-alert-warn';
+      alert.innerHTML = '⚡ Voce esta em ' + pct.toFixed(0) + '% do limite da Faixa ' + fAtual.faixa + '. Fique atento ao faturamento!';
+    } else if(totalFat > 0) {
+      alert.className += ' simples-alert-ok';
+      alert.innerHTML = '✅ Faturamento dentro da Faixa ' + fAtual.faixa + ' (' + fAtual.aliq + '%). Tudo certo!';
+    } else {
+      alert.classList.remove('show');
+    }
+  }
+
+  // Grafico
+  var barsEl = document.getElementById('simples-grafico-bars');
+  if(barsEl) {
+    var maxVal = Math.max.apply(null, simplesMeses.concat([1]));
+    barsEl.innerHTML = simplesMeses.map(function(val, i) {
+      var pctH = val > 0 ? Math.max(8, (val / maxVal) * 100) : 4;
+      var f = getFaixa(val * 12);
+      var cls = val > 0 ? 'faixa' + f.faixa : '';
+      return '<div class="simples-bar-wrap">' +
+        '<div class="simples-bar-val">' + (val > 0 ? 'R$' + (val/1000).toFixed(0) + 'k' : '') + '</div>' +
+        '<div class="simples-bar ' + cls + '" style="height:' + pctH + '%"></div>' +
+        '<div class="simples-bar-label">' + mesesNomes[i] + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  renderSimplesMeses();
+}
+
 function calcSimples(){
   fatMensal=parseFloat(document.getElementById('fat-input').value)||0;
   var f=getFaixa(fatMensal*12), imp=Math.max(0,fatMensal*f.aliqDec-f.ded/12);
